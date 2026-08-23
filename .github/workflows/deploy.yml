@@ -12,7 +12,7 @@ jobs:
   # Wait for CI to pass on the same SHA before deploying
   wait-for-ci:
     name: Wait for CI
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(((github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.NEXUS_RUNS_ON_LINUX) || '["ubuntu-26.04"]') }}
     steps:
       - name: Wait for CI workflow
         uses: lewagon/wait-on-check-action@v1.3.1
@@ -25,7 +25,7 @@ jobs:
   # ── Deploy to Vercel (production) ─────────────────────────────────────────
   deploy-vercel:
     name: Deploy → Vercel
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(((github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.NEXUS_RUNS_ON_LINUX) || '["ubuntu-26.04"]') }}
     needs: [wait-for-ci]
     environment:
       name: production
@@ -46,7 +46,7 @@ jobs:
   # ── Smoke test production ─────────────────────────────────────────────────
   smoke-test:
     name: Smoke Test
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(((github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.NEXUS_RUNS_ON_LINUX) || '["ubuntu-26.04"]') }}
     needs: [deploy-vercel]
     steps:
       - name: Health check
@@ -67,7 +67,7 @@ jobs:
   # ── Preview deployments (on PRs) ──────────────────────────────────────────
   deploy-preview:
     name: Deploy Preview
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(((github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.NEXUS_RUNS_ON_LINUX) || '["ubuntu-26.04"]') }}
     if: github.event_name == 'pull_request'
     permissions:
       pull-requests: write
